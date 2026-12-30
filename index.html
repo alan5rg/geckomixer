@@ -208,9 +208,8 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
   <div id="modalConfiguracionApi" class="modalConfig">
     <button class="botonGecko botonCerrarModal" onclick="cerrarConfiguracionApi()">X</button>
     <p>🔐 Configurar API Key de YouTube</p>
-    <p>Tu llave vive en Google Cloud. Acá está el acceso directo a verla:</p>
-    <p>🔑 <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Ver mi API key</a>: ahí están tus llaves, clic en el nombre y se muestra para copiarla.</p>
-    <p>¿Todavía no tenés ninguna? Primero <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">habilitá YouTube Data API v3</a> (si te pide crear un proyecto, crealo con cualquier nombre y volvé), y después en la misma página de arriba: "Crear credenciales" → "Clave de API".</p>
+    <p>¿Primera vez? Primero <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">habilitá YouTube Data API v3</a> (si te pide crear un proyecto, crealo con cualquier nombre y volvé a este link), y después creá tu llave: "Crear credenciales" → "Clave de API".</p>
+    <p>🔑 ¿Ya tenés una? <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Ver mi API key</a>: ahí están tus llaves, clic en el nombre y se muestra para copiarla.</p>
     <input id="campoClaveApi" type="text" placeholder="Tu API Key...">
     <button class="botonGecko botonAccion" onclick="guardarClaveApi()">Guardar</button>
   </div>
@@ -305,7 +304,7 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 // ============================================================
 //Gecko App Version:
 // ============================================================
-const versionGeckoMixer = "8B";
+const versionGeckoMixer = "8Bb";
 document.title = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
 document.getElementById('tituloGeckoMixer').textContent = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
 
