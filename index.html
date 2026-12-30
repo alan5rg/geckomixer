@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🦎🎛️ GeckoMixer Evo</title>
+<!-- 🦎🎛️ GeckoMixer Evo 5.2d by Llamita Encendida & Programador Chaman
+     Piel Chamán/NOva de la 3.4. 5.0: contrato nuevo del Bot, manual de cuatro botones.
+     PingPong y Lineal se excluyen. Loop y Shuffle son alteraciones.
+     La cola de reproducción nace de las PlayGeckoList! -->
+
+<!-- En 🦎🎛️ GeckoMixer sos uno con el instrumento:        
+
+     1. El DJ biológico.
+      Es quien escucha, imagina, elige, ordena, improvisa y dirige.
+      Tiene intención musical. No sigue recomendaciones: construye una experiencia.
+
+     2. El Bot DJ.
+      Es el asistente digital.
+      Conoce los estados, prepara los temas, ejecuta transiciones, acompaña los recorridos
+      y automatiza aquello que el DJ le encomienda. No compite por el mando ni suplanta la voluntad humana.
+
+     3. 🦎🎛️ GeckoMixer.
+      Es el instrumento que los integra.
+      El espacio donde la intención humana y la capacidad digital se encuentran y trabajan juntas.
+
+     Y hay una distinción fundamental: el Bot no es el DJ. El DJ no es un operador de botones.
+     El instrumento no es un reproductor con automatizaciones.
+     Son una unidad operativa con dos inteligencias y una voluntad musical humana.
+
+     «El DJ imagina. 🦎🎛️ GeckoMixer instrumenta. Bot DJ acompaña. La música sucede»
+     ...y juntos son el instrumento simbiotico biologico-digital. -->
+
+<style>
+/* ===== 00 BASE ===== */
+*{box-sizing:border-box}
+body{font-family:sans-serif;background:#111;color:#eee;margin:0;display:flex;flex-direction:column;align-items:center}
+header{width:100%;background:#1a1a1a;padding:3.7em 1em 0.37em 1em;text-align:center;} /*border-bottom:1px solid #333}*/
+header h1{margin:0;font-size:1.3em;letter-spacing:.05em}
+main{display:flex;width:100%;max-width:1600px;gap:1em;padding:1em;align-items:flex-start;border:1px solid #333;border-radius:6px;margin-top:.6em}
+main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.6)}
+@media(max-width:1150px){main{flex-wrap:wrap}.consolaCentral{order:3;flex-basis:100%}}
+@media(max-width:700px){.deck{flex-basis:100%}}
+
+/* ===== 01 BOTONES: una base, variantes por comportamiento ===== */
+.botonGecko{padding:.3em;display:inline-flex;align-items:center;justify-content:center;text-align:center;color:#ccc;background:#222;border:3.7px solid #555;border-radius:4px;cursor:pointer;box-shadow:inset 0 1px 2px rgba(255,255,255,.08),0 2px 4px rgba(0,0,0,.5);font-family:sans-serif}
+.botonGecko:hover{background:#333;color:#fff;border-color:#999}
+.botonGecko.activo{background:rgba(0,217,87,.42);color:#00ff00;text-shadow:0 0 6px #00ff00;border-color:#00ff00;box-shadow:0 0 7px rgba(0,255,0,.73)}
+.botonGecko:active{transform:scale(.95)}
+.botonGecko:disabled{opacity:.4;pointer-events:none}
+.botonTransporte{width:3.7em;height:3.7em;font-size:1.7em}
+.botonModo,.botonInterruptor,.botonAccion{width:8em;height:3.7em;font-size:.85em}
+.botonAccion{height:2.5em}
+.botonMini{border-width:1px;padding:.15em .4em;font-size:.75em;color:#aaa}
+.botonMini:hover{background:#0f0;color:#111;border-color:#0f0}
+.botonRepartir{width:7em;height:6em;font-size:1.2em;margin-top:27px}
+.botonCerrarModal{position:absolute;top:.4em;right:.6em;width:2em;height:2em;border-width:1px}
+.grupoTransporte,.grupoModo,.grupoInterruptores{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap;max-width:100%}
+.grupoTransporte{margin-top:.5em}
+
+/* ===== 02 BUSQUEDA Y RESULTADOS ===== */
+.panelBusqueda{width:100%;max-width:1600px;background:#1e1e1e;padding:.8em 1em;display:flex;align-items:center;justify-content:center;gap:.5em;position:relative;border:2px solid #777;border-radius:6px;margin-top:.6em}
+.panelBusqueda input{flex:1;max-width:500px;padding:.5em .8em;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px}
+.panelBusqueda input::placeholder{color:#888}
+#panelResultados{display:none;background:#181818;max-height:260px;overflow-y:auto;border-bottom:1px solid #333;padding:.5em 1em;width:100%}
+.resultadoBusqueda{background:#222;border-bottom:1px solid #333;padding:.4em .6em;font-size:.9em;border-radius:3px;margin-bottom:2px;display:flex;align-items:center;gap:.5em}
+.resultadoBusqueda:hover{background:#2e2e2e}
+.tituloResultado{flex:1}
+#menuContextual{display:none;position:fixed;background:#2a2a2a;border:1px solid #555;border-radius:6px;padding:.4em;z-index:10000;flex-direction:column;gap:.3em}
+#menuContextual div{padding:.45em .8em;background:#333;color:#eee;border:1px solid #444;border-radius:4px;cursor:pointer;font-size:.85em}
+#menuContextual div:hover{background:#0f0;color:#111}
+
+/* ===== 03 MODALES ===== */
+.modalConfig{display:none;position:absolute;top:100%;right:0;margin-top:.3em;background:#222;border:1px solid #555;padding:1em 1.2em;z-index:9999;width:380px;border-radius:6px;flex-direction:column}
+.modalConfig input{width:100%;padding:.5em;margin-top:.5em;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px}
+.modalConfig a{color:#6cf}
+#fondoModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10000}
+#modalRepartir{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#222;border:1px solid #555;padding:1.2em 1.5em;z-index:10001;width:360px;border-radius:8px;flex-direction:column;gap:.6em}
+#modalRepartir .botonAccion{width:100%;height:auto;padding:.6em}
+
+/* ===== 04 DECKS Y PLAYGECKOLISTS ===== */
+.deck{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;align-items:center}
+.playGeckoList{width:100%;background:#1a1a1a;padding:.4em;height:160px;overflow-y:auto;margin-bottom:.4em;border:1px solid #333;border-radius:4px}
+.playGeckoList p{position:sticky;top:0;background:#1a1a1a;padding:.3em .4em;margin:.2em .4em;font-size:.75em;color:#666;text-transform:uppercase;letter-spacing:.1em}
+.temaEnLista{display:flex;align-items:center;gap:.3em;padding:.3em .4em;border-bottom:1px solid #2a2a2a;cursor:pointer;font-size:.85em;border-radius:3px}
+.temaEnLista:hover{background:#2e2e2e}
+.tituloTemaEnLista{flex:1;min-width:0}
+.encabezadoLista{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#1a1a1a;padding:.3em .4em;margin:.2em .4em;font-size:.75em;color:#666;text-transform:uppercase;letter-spacing:.1em}
+@keyframes temblorRechazo{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.temaEnLista.rechazado{animation:temblorRechazo .25s}
+.temaEnLista.sonando{background:#1a3a1a;border-left:3px solid #0f0}
+.temaEnLista.enPunta{background:#2e2a12;border-left:3px solid #ffcc00}
+.temaEnLista.siguiente{border-left:3px solid #4af;background:#12202e}
+.temaEnLista.enPunta.siguiente{background:#2e2a12;border-left:3px solid #4af}
+.temaEnLista.siguiente .tituloTemaEnLista::after{content:' · siguiente';color:#4af;font-size:.85em}
+.temaEnLista.sonando .tituloTemaEnLista::after{content:' · reproduciendo';color:#0f0;font-size:.85em}
+.temaEnLista.enPunta:not(.siguiente) .tituloTemaEnLista::after{content:' · en punta';color:#ffcc00;font-size:.85em}
+.playGeckoList.bloqueada .botonMini{opacity:.35}
+.contenedorVideo{position:relative;width:100%;border:1px solid #444;padding:.1em;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
+.contenedorVideo>div,.contenedorVideo iframe{width:100%;height:100%;display:block;border:0}
+.contenedorVideo{overflow:hidden}
+.felpaDeck{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.luzEstado{width:14px;height:14px;border-radius:50%;background:#444}
+.luzEstado.sonando{background:#0f0;box-shadow:0 0 6px #0f0}
+.luzEstado.pausado,.luzEstado.enPunta{background:#ffcc00;box-shadow:0 0 6px #ffcc00}
+
+/* ===== 05 CONSOLA CENTRAL ===== */
+.consolaCentral{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;flex:0 1 300px;min-width:0}
+.tiraVolumenes{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;align-items:center}
+.grupoVolumen{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.3em}
+.deslizadorVolumen{writing-mode:vertical-lr;direction:rtl;height:100px;accent-color:#0f0}
+.contenedorFade{width:min(260px,90vw)}
+.deslizadorFade{width:100%;appearance:none;height:8px;background:linear-gradient(to right,#0f0,#444 50%,#4af);border-radius:4px}
+.deslizadorFade::-webkit-slider-thumb{appearance:none;width:16px;height:28px;background:#eee;border:2px solid #0f0;border-radius:4px;cursor:pointer}
+.escalaFade{display:flex;justify-content:space-between;font-size:.7em;color:#666;margin-top:.3em}
+.tiraVolumenes .botonInterruptor{width:6.5em}
+.etiquetaFade{font-size:.8em;color:#0f0;margin:0}
+#selectorTiempoFade{font-size:.8em;background:#222;color:#aaa;border:1px solid #444;border-radius:4px;padding:.2em .4em}
+#controlesDelBot{display:flex;flex-direction:column;align-items:center;gap:1em;transition:opacity .3s}
+#controlesDelBot.enEspera{opacity:.45}
+
+/* **************************************** */
+/* ********** Leo Bravo Style ************  */
+/* **************************************** */
+
+.temaEnLista{
+  padding:.6em .8em;        /* era .3em .4em */
+  font-size:1.05em;         /* era .85em */
+  gap:.5em;                 /* era .3em */
+  border-radius:4px;
+}   
+
+@keyframes temblorRechazo{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)}
+  60%{transform:translateX(-4px)}
+  80%{transform:translateX(4px)}
+}
+.temaEnLista.rechazado{
+  animation:temblorRechazo .35s;
+  background:#3a1a1a;       /* un flash rojo que se apaga */
+}   
+
+.temaEnLista.sonando .tituloTemaEnLista::after{font-size:1em}
+.temaEnLista.enPunta:not(.siguiente) .tituloTemaEnLista::after{font-size:1em}
+.temaEnLista.siguiente .tituloTemaEnLista::after{font-size:1em}   
+
+.encabezadoLista{
+  font-size:.85em;          /* era .75em */
+  padding:.5em .8em;
+  letter-spacing:.15em;
+}   
+
+.luzEstado{width:16px;height:16px}  /* era 14px */   
+
+/* **************************************** */
+
+/* ===== 06 ZONAS POR RELACION DE ASPECTO · by Llamita Encendida =====
+   La consola no se achica hasta desaparecer: cada pieza tiene piso,
+   y la forma de la ventana elige la zona. Se pega al final, pisa lo anterior. */
+
+/* Pisos: nada baja de aca, aunque la ventana apriete */
+.deck{min-width:320px}
+.consolaCentral{min-width:280px}
+.contenedorVideo{min-width:320px;min-height:180px}
+.playGeckoList{min-height:120px}
+.botonTransporte{min-width:3.7em;min-height:3.7em;flex:none}
+.botonModo,.botonInterruptor{min-width:8em;flex:none}
+.panelBusqueda{flex-wrap:wrap}
+.panelBusqueda input{min-width:220px}
+.modalConfig{width:min(380px,92vw)}
+#modalRepartir{width:min(360px,92vw)}
+
+/* ZONA ANCHA: ventana acostada, la mesa completa lado a lado */
+@media(min-aspect-ratio:4/3){
+  main{flex-wrap:nowrap}
+  .deck{flex:1 1 320px}
+  .consolaCentral{order:0;flex:0 1 300px}
+}
+
+/* ZONA CUADRADA: decks arriba, consola central abajo a todo ancho */
+@media(max-aspect-ratio:4/3) and (min-aspect-ratio:3/4){
+  main{flex-wrap:wrap}
+  .deck{flex:1 1 320px}
+  .consolaCentral{order:3;flex-basis:100%}
+}
+
+/* ZONA VERTICAL 9:16: todo apilado, cada deck a ancho completo */
+@media(max-aspect-ratio:3/4){
+  main{flex-wrap:wrap;padding:.5em;gap:.5em}
+  .deck{flex-basis:100%}
+  .consolaCentral{order:3;flex-basis:100%}
+  header{padding-top:1em}
+}
+
+
+</style>
+</head>
+<body>
+<header><h1 id="tituloGeckoMixer">🦎🎛 GeckoMixer Evo</h1></header>
+
+<!-- 🦎🔍 GECKO FINDER -->
+<div class="panelBusqueda">
+  <input id="campoBusqueda" type="text" placeholder="Buscar en YouTube...">
+  <button class="botonGecko botonAccion" onclick="buscarVideos()">[🔍 Buscar]</button>
+  <button class="botonGecko botonAccion" onclick="limpiarResultados()">[✕ CLR]</button>
+  <button class="botonGecko botonAccion" onclick="mostrarConfiguracionApi()">[⚙️ CFG]</button>
+  <div id="modalConfiguracionApi" class="modalConfig">
+    <button class="botonGecko botonCerrarModal" onclick="cerrarConfiguracionApi()">X</button>
+    <p>🔐 Configurar API Key de YouTube</p>
+    <p>Tu llave vive en Google Cloud. Acá está el acceso directo a verla:</p>
+    <p>🔑 <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Ver mi API key</a>: ahí están tus llaves, clic en el nombre y se muestra para copiarla.</p>
+    <p>¿Todavía no tenés ninguna? Primero <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">habilitá YouTube Data API v3</a> (si te pide crear un proyecto, crealo con cualquier nombre y volvé), y después en la misma página de arriba: "Crear credenciales" → "Clave de API".</p>
+    <input id="campoClaveApi" type="text" placeholder="Tu API Key...">
+    <button class="botonGecko botonAccion" onclick="guardarClaveApi()">Guardar</button>
+  </div>
+</div>
+<div id="panelResultados"></div>
+<div id="menuContextual">
+  <div onclick="agregarDesdeMenuContextual('A')">➕ PlayGeckoList A</div>
+  <div onclick="agregarDesdeMenuContextual('B')">➕ PlayGeckoList B</div>
+</div>
+
+<!-- 🦎🎛️ GECKOMIXER -->
+<main>
+  <!-- 🦎 DECK A -->
+  <section class="deck" id="deckA">
+    <div class="playGeckoList" id="playGeckoListA"></div>    
+    <div class="contenedorVideo"><div id="reproductorA"></div><img id="felpaDeckA" class="felpaDeck" src="felpadecka.jpg" alt=""></div>
+    <div class="grupoTransporte">
+      <button class="botonGecko botonTransporte" id="botonReproducirA" onclick="reproducir('A')" title="Play">▶</button>
+      <button class="botonGecko botonTransporte" id="botonPausarA" onclick="pausar('A')" title="Pause">⏸</button>
+      <button class="botonGecko botonTransporte" id="botonDetenerA" onclick="detener('A')" title="Stop">⏹</button>
+      <button class="botonGecko botonTransporte" id="botonSilenciarA" onclick="alternarSilencio('A')" title="Mute">🔊</button>
+      <button class="botonGecko botonTransporte" id="botonExpulsarA" onclick="expulsarTema('A')" title="Expulsar" disabled>⏏</button>      
+      <div class="luzEstado" id="luzEstadoA"></div>
+    </div>
+  </section>
+
+  <!-- 🎛 CENTRAL CONTROLS -->
+  <section class="consolaCentral">
+    <button class="botonGecko botonRepartir" id="botonRepartir" onclick="mostrarRepartir()" title="Reparte los temas pares de A hacia B. Se barajó el mazo y se repartió.">🂱 Repartir |A:B|</button>
+    <div class="tiraVolumenes">
+      <div class="grupoVolumen">
+        <input class="deslizadorVolumen" id="volumenA" type="range" min="0" max="100" value="100" oninput="fijarVolumenUsuario('A',this.value)">
+        <button class="botonGecko botonInterruptor" id="botonMonitorA" disabled title="Monitores: punto 5, a definir">[🎧Mon A]</button>
+      </div>
+      <button class="botonGecko botonInterruptor" id="botonEnlazarVolumenes" onclick="alternarEnlaceVolumenes()" title="Enlazar volúmenes">[🔗 LNK]</button>
+      <div class="grupoVolumen">
+        <input class="deslizadorVolumen" id="volumenB" type="range" min="0" max="100" value="100" oninput="fijarVolumenUsuario('B',this.value)">
+        <button class="botonGecko botonInterruptor" id="botonMonitorB" disabled title="Monitores: punto 5, a definir">[🎧Mon B]</button>
+      </div>
+    </div>
+    <div class="contenedorFade">
+      <input class="deslizadorFade" id="deslizadorFade" type="range" min="0" max="100" value="50" oninput="aplicarFade()" onchange="guardarEstadoConsola()">
+      <div class="escalaFade"><span>A</span><span>.</span><span>.</span><span>.</span><span>.</span><span>B</span></div>
+    </div>
+    <p class="etiquetaFade">GeckoLogFade</p>
+    <!-- Bot DJ: Auto manda, el resto espera -->
+    <div class="grupoModo">
+      <button class="botonGecko botonModo" id="botonAuto" onclick="fijarModoBot(true)">[🤖 Auto]</button>
+      <button class="botonGecko botonModo activo" id="botonManual" onclick="fijarModoBot(false)">[🛠️ Man.]</button>
+    </div>
+    <!-- Controles del Bot: en espera mientras este en Manual -->
+    <div id="controlesDelBot" class="enEspera">      
+      <div class="grupoModo">
+        <button class="botonGecko botonModo activo" id="botonPingPong" onclick="fijarRecorridoBot('pingpong')">[↔PingPong]</button>
+        <button class="botonGecko botonModo" id="botonLineal" onclick="fijarRecorridoBot('lineal')">[↪Lineal]</button>
+      </div>
+      <div class="grupoInterruptores">
+        <button class="botonGecko botonInterruptor" id="botonLoop" onclick="alternarLoopBot()">[🔂 Loop]</button>
+        <button class="botonGecko botonInterruptor" id="botonShuffle" onclick="alternarShuffleBot()">[🔀 Shuffle]</button>
+      </div>
+      <select id="selectorTiempoFade" onchange="fijarTiempoFadeBot(this.value)">
+        <option value="3">3s</option><option value="5" selected>5s</option><option value="8">8s</option><option value="12">12s</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 🦎 DECK B -->
+  <section class="deck" id="deckB">
+    <div class="playGeckoList" id="playGeckoListB"></div>    
+    <div class="contenedorVideo"><div id="reproductorB"></div><img id="felpaDeckB" class="felpaDeck" src="felpadeckb.jpg" alt=""></div>
+    <div class="grupoTransporte">
+      <button class="botonGecko botonTransporte" id="botonReproducirB" onclick="reproducir('B')" title="Play">▶</button>
+      <button class="botonGecko botonTransporte" id="botonPausarB" onclick="pausar('B')" title="Pause">⏸</button>
+      <button class="botonGecko botonTransporte" id="botonDetenerB" onclick="detener('B')" title="Stop">⏹</button>
+      <button class="botonGecko botonTransporte" id="botonSilenciarB" onclick="alternarSilencio('B')" title="Mute">🔊</button>
+      <button class="botonGecko botonTransporte" id="botonExpulsarB" onclick="expulsarTema('B')" title="Expulsar" disabled>⏏</button>      
+      <div class="luzEstado" id="luzEstadoB"></div>
+    </div>
+  </section>
+</main>
+
+<div id="fondoModal" onclick="cerrarRepartir()"></div>
+<div id="modalRepartir">
+  <button class="botonGecko botonCerrarModal" onclick="cerrarRepartir()">X</button>
+  <p>El Deck B ya tiene temas. ¿Qué hacer?</p>
+  <button class="botonGecko botonAccion" onclick="accionRepartir('reemplazar')">Reemplazar B (lo de B se pierde)</button>
+  <button class="botonGecko botonAccion" onclick="accionRepartir('reunir')">Reunir y repartir (todo vuelve a A, se junta y se reparte)</button>
+  <button class="botonGecko botonAccion" onclick="cerrarRepartir()">Cancelar</button>
+</div>
+
+<script>
+// ============================================================
+//Gecko App Version:
+// ============================================================
+const versionGeckoMixer = "8B";
+document.title = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
+document.getElementById('tituloGeckoMixer').textContent = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
+
+// ============================================================
+//#region CONFIGURACION API
+// ============================================================
+let claveApiYoutube = localStorage.getItem('ytApiKey') || '';
+function mostrarConfiguracionApi(){document.getElementById('campoClaveApi').value=claveApiYoutube;document.getElementById('modalConfiguracionApi').style.display='flex';}
+function cerrarConfiguracionApi(){document.getElementById('modalConfiguracionApi').style.display='none';}
+async function guardarClaveApi(){
+  const textoIngresado = document.getElementById('campoClaveApi').value.trim();
+  if(!textoIngresado){alert('No se ingresó ninguna API Key.');return;}
+  // La llave se prueba contra Google antes de guardarla: nada de VivaPepitaLaPistolera1234.
+  try{
+    const respuesta = await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q=gecko&maxResults=1&key='+textoIngresado);
+    const datos = await respuesta.json();
+    if(datos.error){alert('Esa llave no abre: '+datos.error.message);return;}
+  }catch(error){alert('No pude verificar la llave, revisa tu conexion. No se guardo.');return;}
+  claveApiYoutube = textoIngresado;
+  localStorage.setItem('ytApiKey',claveApiYoutube);
+  cerrarConfiguracionApi();
+  alert('Llave verificada y guardada. A buscar.');
+}
+document.addEventListener('keydown',evento=>{
+  if(evento.key==='Escape'){cerrarConfiguracionApi();cerrarRepartir();ocultarMenuContextual();}
+});
+//#endregion
+
+// ============================================================
+//#region REPRODUCTORES Y VOLUMEN
+// Funciones puras del player: no saben que existe un Bot.
+// ============================================================
+let reproductores = {};
+let volumenesUsuario = {A:100,B:100};
+let volumenesEnlazados = false;
+let temaEnBandejaEnDeck = {A:null,B:null};
+let silencioEnDeck = {A:false,B:false};
+let estadoEnDeck = {A:'vacio',B:'vacio'};
+let temaEnBandejaYaSono = {A:false,B:false};
+
+function alEstarListaLaApiDeYoutube(){
+  reproductores.A = new YT.Player('reproductorA',{events:{onReady:()=>alEstarListoReproductor('A'),onStateChange:evento=>alCambiarEstado('A',evento)}});
+  reproductores.B = new YT.Player('reproductorB',{events:{onReady:()=>alEstarListoReproductor('B'),onStateChange:evento=>alCambiarEstado('B',evento)}});
+}
+window.onYouTubeIframeAPIReady = alEstarListaLaApiDeYoutube;
+function alEstarListoReproductor(deck){
+  aplicarFade();
+  if(silencioEnDeck[deck]&&reproductores[deck].mute)reproductores[deck].mute();
+  // Lo que estaba en bandeja vuelve en punta. Nunca arranca sonando solo.
+  if(temaEnBandejaEnDeck[deck])reproductores[deck].cueVideoById(temaEnBandejaEnDeck[deck].videoId);
+  equilibrarBot();
+}
+// La API se carga recien ahora, con la funcion que la recibe ya definida.
+// Antes llegaba primero y avisaba a la nada: F5 mortal, players en negro.
+(function cargarApiDeYoutube(){
+  if(window.YT&&window.YT.Player){alEstarListaLaApiDeYoutube();return;}
+  const etiquetaApi=document.createElement('script');
+  etiquetaApi.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(etiquetaApi);
+})();
+
+function alCambiarEstado(deck,evento){
+  estadoEnDeck[deck] = evento.data===YT.PlayerState.PLAYING?'sonando':evento.data===YT.PlayerState.PAUSED?'pausado':'vacio';
+  if(evento.data===YT.PlayerState.PLAYING){
+    temaEnBandejaYaSono[deck] = true;
+    if(botDj.activo){
+      botDj.deckActivo = deck;
+      if(temaEnBandejaEnDeck[deck])botDj.temasYaTocadosEnShuffle.add(temaEnBandejaEnDeck[deck]);
+      if(botDj.siguienteManual&&botDj.siguienteManual.deck===deck&&botDj.siguienteManual.tema===temaEnBandejaEnDeck[deck])botDj.siguienteManual=null;
+      botDj.entradaManualEnDeck[deck]=false;
+      botDj.siguienteElegidoEnShuffle=null;
+    }
+  }
+  if(evento.data===YT.PlayerState.ENDED&&botDj.activo&&botDj.deckActivo===deck)alTerminarTemaActivo(deck);
+  const luz = document.getElementById('luzEstado'+deck);
+  //luz.className = 'luzEstado' + (evento.data===YT.PlayerState.PLAYING?' sonando':evento.data===YT.PlayerState.PAUSED?' pausado':evento.data===YT.PlayerState.CUED?' enPunta':'');
+  //fix luz amarilla al terminar ciclo y expulsar pista y poner felpa 5.2d
+  luz.className = 'luzEstado' + (!temaEnBandejaEnDeck[deck]?'':evento.data===YT.PlayerState.PLAYING?' sonando':evento.data===YT.PlayerState.PAUSED?' pausado':evento.data===YT.PlayerState.CUED?' enPunta':'');
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');
+  document.getElementById('botonReproducir'+deck).classList.toggle('activo',evento.data===YT.PlayerState.PLAYING);
+  document.getElementById('botonPausar'+deck).classList.toggle('activo',evento.data===YT.PlayerState.PAUSED);
+  document.getElementById('botonExpulsar'+deck).disabled=!temaEnBandejaEnDeck[deck]||evento.data===YT.PlayerState.PLAYING;
+  if(evento.data===YT.PlayerState.PLAYING){equilibrarBot();guardarEstadoConsola();}
+}
+function reproducir(deck,desdeElBot){
+  if(!reproductores[deck]||!reproductores[deck].playVideo)return;
+  if(botDj.activo&&!desdeElBot){
+    const otroDeck=deck==='A'?'B':'A';
+    // Primer play desde la nada: fade rapido. Play molestando al Bot: fade largo.
+    if(estadoEnDeck[otroDeck]==='sonando'&&deck!==botDj.deckActivo)viajarFadeHacia(deck,botDj.tiempoFade,true);
+    else if(estadoEnDeck[otroDeck]!=='sonando')viajarFadeHacia(deck,botDj.tiempoFadeRapido,false);
+  }
+  reproductores[deck].playVideo();
+}
+function pausar(deck){if(reproductores[deck]&&reproductores[deck].pauseVideo)reproductores[deck].pauseVideo();}
+function detener(deck){if(reproductores[deck]&&reproductores[deck].stopVideo)reproductores[deck].stopVideo();}
+
+function expulsarTema(deck){
+  // Expulsar es gesto de bandeja quieta: sonando no se toca.
+  if(estadoEnDeck[deck]==='sonando'||!temaEnBandejaEnDeck[deck])return;
+  detener(deck);
+  temaEnBandejaEnDeck[deck]=null;temaEnBandejaYaSono[deck]=false;estadoEnDeck[deck]='vacio';
+  document.getElementById('felpaDeck'+deck).style.display='';
+  document.getElementById('luzEstado'+deck).className='luzEstado';
+  document.getElementById('botonExpulsar'+deck).disabled=true;
+  if(botDj.siguienteManual&&botDj.siguienteManual.deck===deck)botDj.siguienteManual=null;
+  botDj.entradaManualEnDeck[deck]=false;botDj.siguienteElegidoEnShuffle=null;
+  if(botDj.deckActivo===deck)botDj.deckActivo=null;
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();guardarEstadoConsola();
+}
+
+function alternarSilencio(deck){
+  // El estado lo llevamos nosotros: preguntarle al player recien muteado
+  // devuelve el valor viejo y el boton quedaba con la logica invertida.
+  silencioEnDeck[deck] = !silencioEnDeck[deck];
+  const reproductor = reproductores[deck];
+  if(reproductor&&reproductor.mute){
+    if(silencioEnDeck[deck])reproductor.mute();else reproductor.unMute();
+  }
+  const boton = document.getElementById('botonSilenciar'+deck);
+  boton.classList.toggle('activo',silencioEnDeck[deck]);
+  boton.textContent = silencioEnDeck[deck]?'🔇':'🔊';guardarEstadoConsola();
+}
+function ponerTemaEnBandeja(deck,tema,puestaAMano){
+  // Poner el casete no es apretar play. Cuear prepara, el humano reproduce.
+  if(!reproductores[deck]||!reproductores[deck].cueVideoById)return;
+  temaEnBandejaEnDeck[deck] = tema;temaEnBandejaYaSono[deck] = false;
+  botDj.entradaManualEnDeck[deck]=!!puestaAMano;
+  reproductores[deck].cueVideoById(tema.videoId);
+  document.getElementById('felpaDeck'+deck).style.display='none';
+  document.getElementById('botonExpulsar'+deck).disabled=false;
+  document.getElementById('luzEstado'+deck).className='luzEstado enPunta';
+  aplicarFade();
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');guardarEstadoConsola();
+}
+function tocarTemaEnLista(deck,tema,fila){
+  // Deck sonando es deck intocable: en la fiesta no se saca el disco que suena.
+  // En Auto+Shuffle cuear a mano esta bloqueado: queres shuffle, bancate el shuffle.
+  if(estadoEnDeck[deck]==='sonando'||(botDj.activo&&botDj.shuffle&&botDj.deckActivo)){
+    fila.classList.remove('rechazado');void fila.offsetWidth;fila.classList.add('rechazado');
+    return;
+  }
+  ponerTemaEnBandeja(deck,tema,true);
+  // Siguiente puesto a mano: la pua del usuario salta en la cola, la mano gana en los dos recorridos.
+  if(botDj.activo&&botDj.deckActivo&&deck!==botDj.deckActivo)botDj.siguienteManual={deck:deck,tema:tema};
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');
+}
+function fijarVolumenUsuario(deck,valor){
+  volumenesUsuario[deck] = parseInt(valor);
+  if(volumenesEnlazados){
+    const otroDeck = deck==='A'?'B':'A';
+    volumenesUsuario[otroDeck] = volumenesUsuario[deck];
+    document.getElementById('volumen'+otroDeck).value = valor;
+  }
+  aplicarFade();guardarEstadoConsola();
+}
+function alternarEnlaceVolumenes(){
+  volumenesEnlazados = !volumenesEnlazados;
+  document.getElementById('botonEnlazarVolumenes').classList.toggle('activo',volumenesEnlazados);guardarEstadoConsola();
+}
+// Fade simétrico: en el centro ambos decks valen lo mismo.
+// Antes A quedaba en 75 y B en 25, nunca se encontraban.
+function aplicarFade(){
+  const posicionFade = parseInt(document.getElementById('deslizadorFade').value)/100;
+  const volumenFinalA = volumenesUsuario.A*Math.sqrt(1-posicionFade);
+  const volumenFinalB = volumenesUsuario.B*Math.sqrt(posicionFade);
+  if(reproductores.A&&reproductores.A.setVolume)reproductores.A.setVolume(Math.round(volumenFinalA));
+  if(reproductores.B&&reproductores.B.setVolume)reproductores.B.setVolume(Math.round(volumenFinalB));
+}
+//#endregion
+
+// ============================================================
+//#region PLAYGECKOLISTS
+// Las listas son la verdad. La cola de reproducción nacerá de acá.
+// ============================================================
+let playGeckoListA = [];
+let playGeckoListB = [];
+function listaDelDeck(deck){return deck==='A'?playGeckoListA:playGeckoListB;}
+function guardarPlayGeckoLists(){
+  botDj.siguienteElegidoEnShuffle = null;
+  if(botDj.shuffle)reconstruirOrdenLoco();
+  // Guarda al cambiar: agregar, eliminar, ordenar, limpiar, repartir.
+  localStorage.setItem('geckoMixerPlayGeckoListsV1',JSON.stringify({A:playGeckoListA,B:playGeckoListB}));
+}
+function recuperarPlayGeckoLists(){
+  try{
+    const guardadas = JSON.parse(localStorage.getItem('geckoMixerPlayGeckoListsV1'));
+    if(guardadas){playGeckoListA = guardadas.A||[];playGeckoListB = guardadas.B||[];}
+  }catch(error){console.error(error);}
+}
+function dibujarPlayGeckoList(deck){
+  const contenedor = document.getElementById('playGeckoList'+deck);
+  contenedor.className='playGeckoList'+((botDj.activo&&botDj.shuffle&&botDj.deckActivo)?' bloqueada':'');
+  contenedor.innerHTML = '';
+  const encabezado = document.createElement('div');
+  encabezado.className = 'encabezadoLista';
+  const tituloLista = document.createElement('span');
+  tituloLista.textContent = 'PlayGeckoList '+deck;
+  encabezado.appendChild(tituloLista);
+  const botonLimpiar = document.createElement('button');
+  botonLimpiar.className = 'botonGecko botonMini';botonLimpiar.textContent = 'LIMPIAR';botonLimpiar.title = 'Vaciar la PlayGeckoList '+deck;
+  botonLimpiar.onclick = ()=>limpiarPlayGeckoList(deck);
+  encabezado.appendChild(botonLimpiar);
+  contenedor.appendChild(encabezado);
+  listaDelDeck(deck).forEach((tema,posicion)=>{
+    const fila = document.createElement('div');
+    const temaSiguiente = botDj.activo?calcularSiguienteTema():null;
+    const esTemaEnBandeja = temaEnBandejaEnDeck[deck]===tema;
+    fila.className = 'temaEnLista'
+      +(esTemaEnBandeja&&estadoEnDeck[deck]==='sonando'?' sonando':'')
+      +(esTemaEnBandeja&&estadoEnDeck[deck]!=='sonando'?' enPunta':'')
+      +(temaSiguiente&&temaSiguiente.deck===deck&&temaSiguiente.tema===tema?' siguiente':'');
+    const titulo = document.createElement('span');
+    titulo.className = 'tituloTemaEnLista';titulo.textContent = tema.titulo;
+    titulo.onclick = ()=>tocarTemaEnLista(deck,tema,fila);
+    fila.appendChild(titulo);
+    const otroDeck = deck==='A'?'B':'A';
+    const flechaPasaje = deck==='A'?'→':'←';
+    [['↑',()=>moverTemaEnLista(deck,posicion,-1),'Subir en la lista'],
+     ['↓',()=>moverTemaEnLista(deck,posicion,1),'Bajar en la lista'],
+     [flechaPasaje,()=>pasarTemaAOtraLista(deck,posicion),'Pasar a la PlayGeckoList '+otroDeck],
+     ['✕',()=>eliminarTemaDeLista(deck,posicion),'Eliminar de la lista']].forEach(([texto,accion,tooltip])=>{
+      const boton = document.createElement('button');
+      boton.className = 'botonGecko botonMini';boton.textContent = texto;boton.onclick = accion;boton.title = tooltip;
+      if(botDj.activo&&botDj.shuffle&&botDj.deckActivo&&texto!=='✕')boton.disabled=true;
+      if(texto===flechaPasaje&&esTemaEnBandeja&&estadoEnDeck[deck]==='sonando')boton.disabled=true;
+      if(texto==='✕'&&esTemaEnBandeja&&estadoEnDeck[deck]==='sonando')boton.disabled=true; // reproduciendo no sale de su lista
+      fila.appendChild(boton);
+    });
+    contenedor.appendChild(fila);
+  });
+}
+function moverTemaEnLista(deck,posicion,direccion){
+  if(botDj.activo&&botDj.shuffle&&botDj.deckActivo)return; // Auto+Shuffle: reordenar bloqueado.
+  const lista = listaDelDeck(deck);
+  const nuevaPosicion = posicion+direccion;
+  if(nuevaPosicion<0||nuevaPosicion>=lista.length)return;
+  const temaMovido = lista[posicion];
+  lista[posicion] = lista[nuevaPosicion];lista[nuevaPosicion] = temaMovido;
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function pasarTemaAOtraLista(deck,posicion){
+  // Pasar de lista es un cambio de listas: la cola se recalcula sola.
+  if(botDj.activo&&botDj.shuffle&&botDj.deckActivo)return; // Auto+Shuffle: bloqueado, como reordenar.
+  const otroDeck = deck==='A'?'B':'A';
+  const tema = listaDelDeck(deck)[posicion];
+  if(temaEnBandejaEnDeck[deck]===tema&&estadoEnDeck[deck]==='sonando')return; // reproduciendo no se pasa
+  if(listaDelDeck(otroDeck).some(temaExistente=>temaExistente.videoId===tema.videoId)){
+    if(!confirm('Esta pista ya se encuentra en el Deck '+otroDeck+'. ¿Desea pasarla de todas formas?'))return;
+  }
+  listaDelDeck(deck).splice(posicion,1);
+  listaDelDeck(otroDeck).push(tema); // cae al final de la otra lista
+  if(temaEnBandejaEnDeck[deck]===tema)expulsarTema(deck); // su casa cambio: sale de la bandeja
+  if(botDj.siguienteManual&&botDj.siguienteManual.tema===tema)botDj.siguienteManual=null;
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function eliminarTemaDeLista(deck,posicion){
+  const temaEliminado=listaDelDeck(deck)[posicion];
+  listaDelDeck(deck).splice(posicion,1);
+  if(botDj.siguienteManual&&botDj.siguienteManual.tema===temaEliminado)botDj.siguienteManual=null;
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function limpiarPlayGeckoList(deck){
+  if(listaDelDeck(deck).length===0)return;
+  if(!confirm('¿Limpiar la PlayGeckoList '+deck+'? Se pierden sus temas.'))return;
+  if(deck==='A')playGeckoListA = [];else playGeckoListB = [];
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function agregarTemaALista(deck,tema){
+  const lista = listaDelDeck(deck);
+  if(lista.some(temaExistente=>temaExistente.videoId===tema.videoId)){
+    if(!confirm('Esta pista ya se encuentra en el Deck '+deck+'. ¿Desea agregarla de todas formas?'))return;
+  }
+  lista.push(tema);
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+//#endregion
+
+// ============================================================
+//#region BUSQUEDA Y MATCHES
+// Cero fricción: [+A] [+B] a la vista, menú contextual para iniciados.
+// ============================================================
+let temaSeleccionadoEnMenu = null;
+function buscarVideos(){
+  if(!claveApiYoutube){alert('Configurá tu API key tocando [⚙️ CFG].');return;}
+  const textoBuscado = document.getElementById('campoBusqueda').value;
+  fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&q='+encodeURIComponent(textoBuscado)+'&key='+claveApiYoutube+'&maxResults=10')
+    .then(respuesta=>respuesta.json())
+    .then(datos=>{
+      const panel = document.getElementById('panelResultados');
+      panel.innerHTML = '';
+      if(datos.error){alert('Error al buscar: '+datos.error.message);return;}
+      (datos.items||[]).forEach(item=>{
+        const tema = {videoId:item.id.videoId,titulo:item.snippet.title};
+        const fila = document.createElement('div');
+        fila.className = 'resultadoBusqueda';
+        const titulo = document.createElement('span');
+        titulo.className = 'tituloResultado';titulo.textContent = tema.titulo;
+        fila.appendChild(titulo);
+        ['A','B'].forEach(deck=>{
+          const boton = document.createElement('button');
+          boton.className = 'botonGecko botonMini';boton.textContent = '+'+deck;
+          boton.onclick = ()=>agregarTemaALista(deck,{videoId:tema.videoId,titulo:tema.titulo});
+          fila.appendChild(boton);
+        });
+        fila.oncontextmenu = evento=>{
+          evento.preventDefault();temaSeleccionadoEnMenu = tema;
+          const menu = document.getElementById('menuContextual');
+          menu.style.top = evento.clientY+'px';menu.style.left = evento.clientX+'px';menu.style.display='flex';
+        };
+        panel.appendChild(fila);
+      });
+      panel.style.display = 'block';
+    })
+    .catch(error=>{alert('Fallo de conexión.');console.error(error);});
+}
+function limpiarResultados(){
+  document.getElementById('campoBusqueda').value='';
+  document.getElementById('panelResultados').innerHTML='';
+  document.getElementById('panelResultados').style.display='none';
+}
+function ocultarMenuContextual(){document.getElementById('menuContextual').style.display='none';}
+function agregarDesdeMenuContextual(deck){
+  if(temaSeleccionadoEnMenu)agregarTemaALista(deck,{videoId:temaSeleccionadoEnMenu.videoId,titulo:temaSeleccionadoEnMenu.titulo});
+  ocultarMenuContextual();
+}
+document.addEventListener('click',evento=>{
+  if(!document.getElementById('menuContextual').contains(evento.target))ocultarMenuContextual();
+});
+//#endregion
+
+// ============================================================
+//#region REPARTIR A/B FOR MIX
+// Preparación de la cancha. Repartir es repartir: el Bot se queda quieto.
+// ============================================================
+function mostrarRepartir(){
+  if(playGeckoListA.length<=1)return;
+  if(playGeckoListB.length===0){repartir();return;}
+  document.getElementById('fondoModal').style.display='block';
+  document.getElementById('modalRepartir').style.display='flex';
+}
+function cerrarRepartir(){
+  document.getElementById('fondoModal').style.display='none';
+  document.getElementById('modalRepartir').style.display='none';
+}
+function accionRepartir(accion){
+  if(accion==='reunir')playGeckoListA = playGeckoListA.concat(playGeckoListB);
+  cerrarRepartir();
+  repartir();
+}
+function repartir(){
+  const nuevaListaA = [];const nuevaListaB = [];
+  playGeckoListA.forEach((tema,posicion)=>{
+    if(posicion%2===0)nuevaListaA.push(tema);else nuevaListaB.push(tema);
+  });
+  playGeckoListA = nuevaListaA;playGeckoListB = nuevaListaB;
+  guardarPlayGeckoLists();dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+//#endregion
+
+
+// ============================================================
+//#region BOT DJ · CONTRATO 5.0
+// Manual de cuatro botones. PingPong y Lineal se excluyen.
+// Loop y Shuffle son alteraciones. Solo actuan en Auto.
+// Las listas mandan: la secuencia se calcula en el momento,
+// sin memoria, salvo Shuffle. El actual marca el casillero,
+// el siguiente es el paso que sigue.
+// ============================================================
+let botDj = {
+  activo:false, recorrido:'pingpong', loop:false, shuffle:false,
+  tiempoFade:5, tiempoFadeRapido:2,
+  deckActivo:null, cruceEnCurso:null, siguienteManual:null,
+  entradaManualEnDeck:{A:false,B:false},
+  temasYaTocadosEnShuffle:new Set(), siguienteElegidoEnShuffle:null,
+  ordenLoco:{A:[],B:[]}
+};
+function fijarModoBot(activarAuto){
+  botDj.activo = activarAuto;
+  document.getElementById('botonAuto').classList.toggle('activo',activarAuto);
+  document.getElementById('botonManual').classList.toggle('activo',!activarAuto);
+  document.getElementById('controlesDelBot').classList.toggle('enEspera',!activarAuto);
+  // Sin play no hay deck activo ni siguiente: Auto no adivina.
+  // Solo un deck sonando declara. En preparacion manda la mano.
+  if(activarAuto){
+    if(estadoEnDeck.A==='sonando')botDj.deckActivo='A';
+    else if(estadoEnDeck.B==='sonando')botDj.deckActivo='B';
+  }else{botDj.cruceEnCurso=null;}
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();guardarEstadoConsola();
+}
+function fijarRecorridoBot(recorrido){
+  botDj.recorrido = recorrido;botDj.siguienteElegidoEnShuffle=null;
+  document.getElementById('botonPingPong').classList.toggle('activo',recorrido==='pingpong');
+  document.getElementById('botonLineal').classList.toggle('activo',recorrido==='lineal');
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();guardarEstadoConsola();
+}
+function alternarLoopBot(){
+  botDj.loop=!botDj.loop;botDj.siguienteElegidoEnShuffle=null;
+  document.getElementById('botonLoop').classList.toggle('activo',botDj.loop);
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();guardarEstadoConsola();
+}
+function alternarShuffleBot(){
+  botDj.shuffle=!botDj.shuffle;botDj.siguienteElegidoEnShuffle=null;
+  if(botDj.shuffle){
+    botDj.temasYaTocadosEnShuffle=new Set();
+    if(botDj.deckActivo&&temaEnBandejaEnDeck[botDj.deckActivo])botDj.temasYaTocadosEnShuffle.add(temaEnBandejaEnDeck[botDj.deckActivo]);
+    botDj.ordenLoco={A:mezclarTemas(playGeckoListA),B:mezclarTemas(playGeckoListB)};
+  }
+  document.getElementById('botonShuffle').classList.toggle('activo',botDj.shuffle);
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function fijarTiempoFadeBot(valor){botDj.tiempoFade=parseInt(valor);guardarEstadoConsola();}
+function mezclarTemas(lista){
+  const copia=lista.slice();
+  for(let i=copia.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const aux=copia[i];copia[i]=copia[j];copia[j]=aux;}
+  return copia;
+}
+function reconstruirOrdenLoco(){
+  ['A','B'].forEach(deck=>{
+    const lista=listaDelDeck(deck);
+    const conservados=botDj.ordenLoco[deck].filter(tema=>lista.includes(tema));
+    const nuevos=mezclarTemas(lista.filter(tema=>!conservados.includes(tema)));
+    botDj.ordenLoco[deck]=conservados.concat(nuevos);
+  });
+}
+function secuenciaPingPong(){
+  const secuencia=[];const mayor=Math.max(playGeckoListA.length,playGeckoListB.length);
+  for(let posicion=0;posicion<mayor;posicion++){
+    if(posicion<playGeckoListA.length)secuencia.push({deck:'A',tema:playGeckoListA[posicion]});
+    if(posicion<playGeckoListB.length)secuencia.push({deck:'B',tema:playGeckoListB[posicion]});
+  }
+  return secuencia;
+}
+function secuenciaLineal(){
+  // Cola calculada Lineal: lado A completo, despues lado B completo. Como el cassette.
+  // El play marca el casillero; lo que quedo atras no suena en esta vuelta. by Llamita Encendida
+  const secuencia=[];
+  playGeckoListA.forEach(tema=>secuencia.push({deck:'A',tema:tema}));
+  playGeckoListB.forEach(tema=>secuencia.push({deck:'B',tema:tema}));
+  return secuencia;
+}
+function temaDeEntradaEnDeck(deck){
+  if(temaEnBandejaEnDeck[deck]&&!temaEnBandejaYaSono[deck])return temaEnBandejaEnDeck[deck];
+  const lista=listaDelDeck(deck);
+  return lista.length?lista[0]:null;
+}
+function calcularSiguienteTema(){
+  if(!botDj.deckActivo||!temaEnBandejaEnDeck[botDj.deckActivo])return null;
+  const deckActivo=botDj.deckActivo;
+  const otroDeck=deckActivo==='A'?'B':'A';
+  const temaActual=temaEnBandejaEnDeck[deckActivo];
+  if(botDj.siguienteManual&&botDj.siguienteManual.deck!==deckActivo)
+    return{deck:botDj.siguienteManual.deck,tema:botDj.siguienteManual.tema,conFade:botDj.recorrido==='pingpong'};
+  if(botDj.shuffle)return siguienteEnShuffle(deckActivo,otroDeck,temaActual);
+  if(botDj.recorrido==='pingpong'){
+    const secuencia=secuenciaPingPong();
+    const posicion=secuencia.findIndex(paso=>paso.deck===deckActivo&&paso.tema===temaActual);
+    if(posicion<0)return null;
+    if(posicion+1<secuencia.length){const paso=secuencia[posicion+1];return{deck:paso.deck,tema:paso.tema,conFade:paso.deck!==deckActivo};}
+    if(botDj.loop&&secuencia.length){const paso=secuencia[0];return{deck:paso.deck,tema:paso.tema,conFade:paso.deck!==deckActivo};}
+    return null;
+  }
+  // Lineal: misma logica que PingPong, otra forma de cola. Salto de deck discreto, sin fade.
+  const secuencia=secuenciaLineal();
+  const posicion=secuencia.findIndex(paso=>paso.deck===deckActivo&&paso.tema===temaActual);
+  if(posicion<0)return null;
+  if(posicion+1<secuencia.length){const paso=secuencia[posicion+1];return{deck:paso.deck,tema:paso.tema,conFade:false};}
+  if(botDj.loop&&secuencia.length){const paso=secuencia[0];return{deck:paso.deck,tema:paso.tema,conFade:false};}
+  return null;
+}
+function siguienteEnShuffle(deckActivo,otroDeck,temaActual){
+  if(botDj.siguienteElegidoEnShuffle)return botDj.siguienteElegidoEnShuffle;
+  const sinTocar=deck=>listaDelDeck(deck).filter(tema=>tema!==temaActual&&!botDj.temasYaTocadosEnShuffle.has(tema));
+  let elegido=null;
+  if(botDj.recorrido==='pingpong'){
+    let candidatos=sinTocar(otroDeck).map(tema=>({deck:otroDeck,tema:tema,conFade:true}));
+    if(!candidatos.length)candidatos=sinTocar(deckActivo).map(tema=>({deck:deckActivo,tema:tema,conFade:false}));
+    if(!candidatos.length&&botDj.loop){
+      botDj.temasYaTocadosEnShuffle=new Set([temaActual]);
+      candidatos=sinTocar(otroDeck).map(tema=>({deck:otroDeck,tema:tema,conFade:true}));
+      if(!candidatos.length)candidatos=sinTocar(deckActivo).map(tema=>({deck:deckActivo,tema:tema,conFade:false}));
+    }
+    if(candidatos.length)elegido=candidatos[Math.floor(Math.random()*candidatos.length)];
+  }else{
+    const buscarEnOrden=deck=>{
+      const orden=botDj.ordenLoco[deck].filter(tema=>listaDelDeck(deck).includes(tema));
+      return orden.find(tema=>tema!==temaActual&&!botDj.temasYaTocadosEnShuffle.has(tema))||null;
+    };
+    let tema=buscarEnOrden(deckActivo);
+    if(tema)elegido={deck:deckActivo,tema:tema,conFade:false};
+    else{tema=buscarEnOrden(otroDeck);if(tema)elegido={deck:otroDeck,tema:tema,conFade:false};}
+    if(!elegido&&botDj.loop){
+      botDj.temasYaTocadosEnShuffle=new Set([temaActual]);
+      botDj.ordenLoco={A:mezclarTemas(playGeckoListA),B:mezclarTemas(playGeckoListB)};
+      tema=buscarEnOrden(otroDeck)||buscarEnOrden(deckActivo);
+      if(tema)elegido={deck:listaDelDeck(otroDeck).includes(tema)?otroDeck:deckActivo,tema:tema,conFade:false};
+    }
+  }
+  botDj.siguienteElegidoEnShuffle=elegido;
+  return elegido;
+}
+function equilibrarBot(){
+  if(!botDj.activo||botDj.cruceEnCurso)return;
+  if(!botDj.deckActivo||!temaEnBandejaEnDeck[botDj.deckActivo])return;
+  const deckActivo=botDj.deckActivo;
+  const otroDeck=deckActivo==='A'?'B':'A';
+  if(estadoEnDeck[otroDeck]==='sonando')return;
+  const siguiente=calcularSiguienteTema();
+  if(siguiente&&siguiente.deck===otroDeck){
+    if(temaEnBandejaEnDeck[otroDeck]!==siguiente.tema)ponerTemaEnBandeja(otroDeck,siguiente.tema,false);
+    return;
+  }
+  if(botDj.recorrido==='lineal'&&!botDj.shuffle&&(otroDeck==='B'||botDj.loop)){
+    if(botDj.entradaManualEnDeck[otroDeck]&&temaEnBandejaEnDeck[otroDeck]&&!temaEnBandejaYaSono[otroDeck])return;
+    const lista=listaDelDeck(otroDeck);
+    if(lista.length&&temaEnBandejaEnDeck[otroDeck]!==lista[0])ponerTemaEnBandeja(otroDeck,lista[0],false);
+  }
+}
+function viajarFadeHacia(deck,duracion,pausarElOtroAlLlegar){
+  botDj.cruceEnCurso={
+    desde:deck==='A'?'B':'A',hacia:deck,inicio:Date.now(),
+    duracion:Math.max(duracion,0.1),
+    fadeInicial:parseInt(document.getElementById('deslizadorFade').value),
+    fadeFinal:deck==='A'?0:100,pausarDesde:!!pausarElOtroAlLlegar
+  };
+}
+function limpiarDeck(deck){
+  if(reproductores[deck]&&reproductores[deck].stopVideo)reproductores[deck].stopVideo();
+  temaEnBandejaEnDeck[deck]=null;temaEnBandejaYaSono[deck]=false;estadoEnDeck[deck]='vacio';
+  botDj.entradaManualEnDeck[deck]=false;
+  document.getElementById('felpaDeck'+deck).style.display='';
+  document.getElementById('luzEstado'+deck).className='luzEstado';
+  document.getElementById('botonExpulsar'+deck).disabled=true;guardarEstadoConsola();
+}
+function alTerminarTemaActivo(deck){
+  const siguiente=calcularSiguienteTema();
+  if(!siguiente){
+    botDj.siguienteManual=null;botDj.siguienteElegidoEnShuffle=null;
+    limpiarDeck('A');limpiarDeck('B');botDj.deckActivo=null;
+    dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');
+    return;
+  }
+  botDj.siguienteElegidoEnShuffle=null;
+  if(siguiente.deck===deck){
+    temaEnBandejaEnDeck[deck]=siguiente.tema;temaEnBandejaYaSono[deck]=false;
+    document.getElementById('felpaDeck'+deck).style.display='none';
+    reproductores[deck].loadVideoById(siguiente.tema.videoId);
+  }else{
+    if(temaEnBandejaEnDeck[siguiente.deck]!==siguiente.tema)ponerTemaEnBandeja(siguiente.deck,siguiente.tema,false);
+    botDj.deckActivo=siguiente.deck;
+    // Corte limpio: sin fade, pero el fader salta de golpe al deck que entra.
+    // Si no salta, el tema nuevo suena con el volumen en cero. by Llamita Encendida
+    document.getElementById('deslizadorFade').value=siguiente.deck==='A'?0:100;
+    aplicarFade();guardarEstadoConsola();
+    reproducir(siguiente.deck,true);
+    if(botDj.siguienteManual&&botDj.siguienteManual.deck===siguiente.deck)botDj.siguienteManual=null;
+  }
+  dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+}
+function latidoDelBot(){
+  if(!botDj.activo)return;
+  if(botDj.cruceEnCurso){
+    const cruce=botDj.cruceEnCurso;
+    const avance=Math.min((Date.now()-cruce.inicio)/(cruce.duracion*1000),1);
+    const deslizador=document.getElementById('deslizadorFade');
+    deslizador.value=Math.round(cruce.fadeInicial+(cruce.fadeFinal-cruce.fadeInicial)*avance);
+    aplicarFade();
+    if(avance>=1){
+      if(cruce.pausarDesde)pausar(cruce.desde);
+      botDj.deckActivo=cruce.hacia;botDj.cruceEnCurso=null;
+      dibujarPlayGeckoList('A');dibujarPlayGeckoList('B');equilibrarBot();
+    }
+    return;
+  }
+  if(!botDj.deckActivo||estadoEnDeck[botDj.deckActivo]!=='sonando')return;
+  const reproductor=reproductores[botDj.deckActivo];
+  if(!reproductor||!reproductor.getDuration)return;
+  const duracion=reproductor.getDuration();const momento=reproductor.getCurrentTime();
+  if(!duracion)return;
+  const tiempoQueFalta=duracion-momento;
+  const siguiente=calcularSiguienteTema();
+  if(!siguiente||!siguiente.conFade)return;
+  if(tiempoQueFalta<=botDj.tiempoFade){
+    if(temaEnBandejaEnDeck[siguiente.deck]!==siguiente.tema)ponerTemaEnBandeja(siguiente.deck,siguiente.tema,false);
+    reproducir(siguiente.deck,true);
+    viajarFadeHacia(siguiente.deck,Math.max(tiempoQueFalta,0.5),true);
+  }
+}
+setInterval(latidoDelBot,250);
+
+//#endregion
+
+// ============================================================
+//#region MEMORIA PROPIA DE LA CONSOLA
+// El instrumento recuerda: estado guardado en cada cambio.
+// Sin nada guardado, fallback declarado que pisa lo que el
+// navegador restaure por su cuenta. La cola no se guarda:
+// se recalcula de listas y botones.
+// ============================================================
+function guardarEstadoConsola(){
+  try{
+    localStorage.setItem('geckoMixerEstadoConsolaV1',JSON.stringify({
+      activo:botDj.activo,recorrido:botDj.recorrido,loop:botDj.loop,shuffle:botDj.shuffle,
+      tiempoFade:botDj.tiempoFade,deckActivo:botDj.deckActivo,
+      deslizadorFade:parseInt(document.getElementById('deslizadorFade').value),
+      volumenesUsuario:volumenesUsuario,volumenesEnlazados:volumenesEnlazados,
+      silencioEnDeck:silencioEnDeck,entradaManualEnDeck:botDj.entradaManualEnDeck,
+      temaEnBandeja:{A:temaEnBandejaEnDeck.A?temaEnBandejaEnDeck.A.videoId:null,
+                     B:temaEnBandejaEnDeck.B?temaEnBandejaEnDeck.B.videoId:null},
+      siguienteManual:botDj.siguienteManual?{deck:botDj.siguienteManual.deck,videoId:botDj.siguienteManual.tema.videoId}:null,
+      temasYaTocadosEnShuffle:Array.from(botDj.temasYaTocadosEnShuffle).map(tema=>tema.videoId),
+      ordenLoco:{A:botDj.ordenLoco.A.map(tema=>tema.videoId),B:botDj.ordenLoco.B.map(tema=>tema.videoId)}
+    }));
+  }catch(error){console.error(error);}
+}
+function recuperarEstadoConsola(){
+  // Fallback: condiciones iniciales declaradas, siempre impuestas primero.
+  let estado = {activo:false,recorrido:'pingpong',loop:false,shuffle:false,tiempoFade:5,
+    deckActivo:null,deslizadorFade:50,volumenesUsuario:{A:100,B:100},volumenesEnlazados:false,
+    silencioEnDeck:{A:false,B:false},entradaManualEnDeck:{A:false,B:false},
+    temaEnBandeja:{A:null,B:null},siguienteManual:null,temasYaTocadosEnShuffle:[],ordenLoco:{A:[],B:[]}};
+  try{
+    const guardado = JSON.parse(localStorage.getItem('geckoMixerEstadoConsolaV1'));
+    if(guardado)estado = Object.assign(estado,guardado);
+  }catch(error){console.error(error);}
+  botDj.activo=estado.activo;botDj.recorrido=estado.recorrido;
+  botDj.loop=estado.loop;botDj.shuffle=estado.shuffle;botDj.tiempoFade=estado.tiempoFade;
+  volumenesUsuario=estado.volumenesUsuario;volumenesEnlazados=estado.volumenesEnlazados;
+  silencioEnDeck=estado.silencioEnDeck;botDj.entradaManualEnDeck=estado.entradaManualEnDeck;
+  document.getElementById('botonAuto').classList.toggle('activo',botDj.activo);
+  document.getElementById('botonManual').classList.toggle('activo',!botDj.activo);
+  document.getElementById('controlesDelBot').classList.toggle('enEspera',!botDj.activo);
+  document.getElementById('botonPingPong').classList.toggle('activo',botDj.recorrido==='pingpong');
+  document.getElementById('botonLineal').classList.toggle('activo',botDj.recorrido==='lineal');
+  document.getElementById('botonLoop').classList.toggle('activo',botDj.loop);
+  document.getElementById('botonShuffle').classList.toggle('activo',botDj.shuffle);
+  document.getElementById('selectorTiempoFade').value=String(botDj.tiempoFade);
+  document.getElementById('deslizadorFade').value=estado.deslizadorFade;
+  document.getElementById('volumenA').value=volumenesUsuario.A;
+  document.getElementById('volumenB').value=volumenesUsuario.B;
+  document.getElementById('botonEnlazarVolumenes').classList.toggle('activo',volumenesEnlazados);
+  ['A','B'].forEach(deck=>{
+    const botonSilencio=document.getElementById('botonSilenciar'+deck);
+    botonSilencio.classList.toggle('activo',silencioEnDeck[deck]);
+    botonSilencio.textContent=silencioEnDeck[deck]?'🔇':'🔊';
+    const tema=listaDelDeck(deck).find(t=>t.videoId===estado.temaEnBandeja[deck]);
+    if(tema){
+      temaEnBandejaEnDeck[deck]=tema;temaEnBandejaYaSono[deck]=false;
+      document.getElementById('felpaDeck'+deck).style.display='none';
+      document.getElementById('luzEstado'+deck).className='luzEstado enPunta';
+      document.getElementById('botonExpulsar'+deck).disabled=false;
+    }
+    botDj.ordenLoco[deck]=(estado.ordenLoco[deck]||[]).map(id=>listaDelDeck(deck).find(t=>t.videoId===id)).filter(Boolean);
+  });
+  // Deck activo recordado: queda sugerido, esperando play. No suena solo.
+  botDj.deckActivo=(estado.deckActivo&&temaEnBandejaEnDeck[estado.deckActivo])?estado.deckActivo:null;
+  if(estado.siguienteManual){
+    const tema=listaDelDeck(estado.siguienteManual.deck).find(t=>t.videoId===estado.siguienteManual.videoId);
+    if(tema)botDj.siguienteManual={deck:estado.siguienteManual.deck,tema:tema};
+  }
+  botDj.temasYaTocadosEnShuffle=new Set(
+    estado.temasYaTocadosEnShuffle.map(id=>playGeckoListA.concat(playGeckoListB).find(t=>t.videoId===id)).filter(Boolean));
+  if(botDj.shuffle)reconstruirOrdenLoco();
+}
+//#endregion
+
+
+recuperarPlayGeckoLists();
+recuperarEstadoConsola();
+dibujarPlayGeckoList('A');
+dibujarPlayGeckoList('B');
+</script>
+</body>
+</html>
