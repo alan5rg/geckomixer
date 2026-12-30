@@ -121,7 +121,6 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 /* **************************************** */
 /* ********** Leo Bravo Style ************  */
 /* **************************************** */
-
 .temaEnLista{
   padding:.6em .8em;        /* era .3em .4em */
   font-size:1.05em;         /* era .85em */
@@ -152,11 +151,13 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 }   
 
 .luzEstado{width:16px;height:16px}  /* era 14px */   
-
 /* **************************************** */
 
-/* ===== 06 ZONAS POR RELACION DE ASPECTO · by Llamita Encendida =====
-   La consola no se achica hasta desaparecer: cada pieza tiene piso,
+/* ######################################## */
+/* ===== 06 ZONAS POR RELACION DE ASPECTO · by Llamita Encendida =====*/
+/* ######################################## */
+/*
+La consola no se achica hasta desaparecer: cada pieza tiene piso,
    y la forma de la ventana elige la zona. Se pega al final, pisa lo anterior. */
 
 /* Pisos: nada baja de aca, aunque la ventana apriete */
@@ -192,7 +193,35 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
   .consolaCentral{order:3;flex-basis:100%}
   header{padding-top:1em}
 }
+/* ######################################## */
 
+/* ======================================== */
+/* ===== 07 ESPEJO SUPREMO · by Llamita Encendida =====*/
+/* ======================================== */
+/*   A1. ↑ ↓ → ✕ | [REPARTIR] | ✕ ← ↓ ↑ B1.
+   Los botones miran al centro, los titulos se leen como libro abierto. */
+
+/* Tira de volumenes: una sola linea siempre, A · LNK · B */
+.tiraVolumenes{flex-wrap:nowrap;gap:.5em}
+.tiraVolumenes .botonInterruptor{width:5.4em;min-width:0}
+
+/* Lista A: titulo a la derecha, botones a su derecha, hacia el centro */
+#playGeckoListA .tituloTemaEnLista{text-align:right}
+
+/* Lista B: fila dada vuelta, botones a la izquierda, hacia el centro */
+#playGeckoListB .temaEnLista{flex-direction:row-reverse}
+#playGeckoListB .tituloTemaEnLista{text-align:left}
+#playGeckoListB .encabezadoLista{flex-direction:row-reverse}
+
+/* Titulos: no se cortan, se escriben en multiples lineas */
+.tituloTemaEnLista{white-space:normal;overflow-wrap:break-word}
+
+/* La marca de estado tambien se espeja: en B vive del lado del centro */
+#playGeckoListB .temaEnLista.sonando{border-left:0;border-right:3px solid #0f0}
+#playGeckoListB .temaEnLista.enPunta{border-left:0;border-right:3px solid #ffcc00}
+#playGeckoListB .temaEnLista.siguiente{border-left:0;border-right:3px solid #4af}
+#playGeckoListB .temaEnLista.enPunta.siguiente{border-left:0;border-right:3px solid #4af}
+/* ======================================== */
 
 </style>
 </head>
