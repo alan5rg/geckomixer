@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>🦎🎛️ GeckoMixer Evo</title>
-<!-- 🦎🎛️ GeckoMixer Evo 5.2d by Llamita Encendida & Programador Chaman
+<title>🦎🎛️ GeckoMixer</title>
+<!-- 🦎🎛️ GeckoMixer U01 by Llamita Encendida & Programador Chaman
      Piel Chamán/NOva de la 3.4. 5.0: contrato nuevo del Bot, manual de cuatro botones.
      PingPong y Lineal se excluyen. Loop y Shuffle son alteraciones.
      La cola de reproducción nace de las PlayGeckoList! -->
@@ -33,13 +33,24 @@
 <style>
 /* ===== 00 BASE ===== */
 *{box-sizing:border-box}
-body{font-family:sans-serif;background:#111;color:#eee;margin:0;display:flex;flex-direction:column;align-items:center}
-header{width:100%;background:#1a1a1a;padding:3.7em 1em 0.37em 1em;text-align:center;} /*border-bottom:1px solid #333}*/
-header h1{margin:0;font-size:1.3em;letter-spacing:.05em}
-main{display:flex;width:100%;max-width:1600px;gap:1em;padding:1em;align-items:flex-start;border:1px solid #333;border-radius:6px;margin-top:.6em}
-main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.6)}
-@media(max-width:1150px){main{flex-wrap:wrap}.consolaCentral{order:3;flex-basis:100%}}
-@media(max-width:700px){.deck{flex-basis:100%}}
+body{font-family:sans-serif;background:#111;color:#eee;margin:0;display:flex;flex-direction:column;align-items:center;height:100dvh;overflow:hidden}
+/*header{width:100%;background:#1a1a1a;padding:1em 1em 0.37em 1em;text-align:right;}
+header h1{margin:0;font-size:1.3em;letter-spacing:.05em}*/
+header {
+  width: 100%;
+  background: #1a1a1a;
+  padding: 1em 1em 0.37em 1em;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+header h1 {
+  margin: 0;
+  font-size: 1.3em;
+  letter-spacing: .05em;
+}   
+main{display:flex;align-self:stretch;max-width:none;flex:1;min-height:0;gap:1em;padding:1em;align-items:stretch;margin:.6em 1em 0.6em 1em}
+main{border:3px solid;border-radius:6px;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.6)}
 
 /* ===== 01 BOTONES: una base, variantes por comportamiento ===== */
 .botonGecko{padding:.3em;display:inline-flex;align-items:center;justify-content:center;text-align:center;color:#ccc;background:#222;border:3.7px solid #555;border-radius:4px;cursor:pointer;box-shadow:inset 0 1px 2px rgba(255,255,255,.08),0 2px 4px rgba(0,0,0,.5);font-family:sans-serif}
@@ -52,16 +63,24 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 .botonAccion{height:2.5em}
 .botonMini{border-width:1px;padding:.15em .4em;font-size:.75em;color:#aaa}
 .botonMini:hover{background:#0f0;color:#111;border-color:#0f0}
-.botonRepartir{width:7em;height:6em;font-size:1.2em;margin-top:27px}
+
+/* Un Guiño a Stanley */
+/*.botonRepartir{width:7em;height:6em;font-size:1.2em;margin-top:27px}*/
+/*.botonRepartir{width:8.5em;height:8.5em;font-size:1em;margin-top:27px;border-radius:50%}*/
+.botonRepartir{width:min(13em,100%);height:auto;aspect-ratio:1;font-size:1em;border-radius:50%;background:#0a2e14}
+.botonRepartir:hover{background:#14532d;border-color:#00ff00;box-shadow:0 0 14px rgba(0,255,0,.8);color:#fff}
+.botonRepartir:active{background:#1a7a3a;border-color:#00ff00;box-shadow:0 0 20px rgba(0,255,0,1)}
+
 .botonCerrarModal{position:absolute;top:.4em;right:.6em;width:2em;height:2em;border-width:1px}
 .grupoTransporte,.grupoModo,.grupoInterruptores{display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap;max-width:100%}
-.grupoTransporte{margin-top:.5em}
+.tiraTransporte{display:flex;align-items:center;justify-content:center;gap:.6em;margin-top:.5em;max-width:100%}
 
 /* ===== 02 BUSQUEDA Y RESULTADOS ===== */
-.panelBusqueda{width:100%;max-width:1600px;background:#1e1e1e;padding:.8em 1em;display:flex;align-items:center;justify-content:center;gap:.5em;position:relative;border:2px solid #777;border-radius:6px;margin-top:.6em}
+.zonaBusqueda{display:flex;flex-direction:column;align-self:stretch;flex:none}
+.panelBusqueda{max-width:none;background:#1e1e1e;padding:.8em 1em;display:flex;align-items:center;justify-content:center;gap:.5em;position:relative;border:2px solid #777;border-radius:6px;margin:0.6em 1em 0.6em 1em}
 .panelBusqueda input{flex:1;max-width:500px;padding:.5em .8em;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px}
 .panelBusqueda input::placeholder{color:#888}
-#panelResultados{display:none;background:#181818;max-height:260px;overflow-y:auto;border-bottom:1px solid #333;padding:.5em 1em;width:100%}
+#panelResultados{display:none;background:#181818;max-height:260px;overflow-y:auto;border-bottom:1px solid #333;padding:.5em 1em;margin:0 1em 0.6em 1em}
 .resultadoBusqueda{background:#222;border-bottom:1px solid #333;padding:.4em .6em;font-size:.9em;border-radius:3px;margin-bottom:2px;display:flex;align-items:center;gap:.5em}
 .resultadoBusqueda:hover{background:#2e2e2e}
 .tituloResultado{flex:1}
@@ -79,7 +98,8 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 
 /* ===== 04 DECKS Y PLAYGECKOLISTS ===== */
 .deck{flex:1 1 320px;min-width:0;display:flex;flex-direction:column;align-items:center}
-.playGeckoList{width:100%;background:#1a1a1a;padding:.4em;height:160px;overflow-y:auto;margin-bottom:.4em;border:1px solid #333;border-radius:4px}
+/*.playGeckoList{width:100%;background:#1a1a1a;padding:.4em;height:160px;overflow-y:auto;margin-bottom:.4em;border:1px solid #333;border-radius:4px}*/
+.playGeckoList{width:100%;background:#1a1a1a;padding:.4em;flex:1;min-height:0;overflow-y:auto;margin-bottom:.4em;border:1px solid #333;border-radius:4px}
 .playGeckoList p{position:sticky;top:0;background:#1a1a1a;padding:.3em .4em;margin:.2em .4em;font-size:.75em;color:#666;text-transform:uppercase;letter-spacing:.1em}
 .temaEnLista{display:flex;align-items:center;gap:.3em;padding:.3em .4em;border-bottom:1px solid #2a2a2a;cursor:pointer;font-size:.85em;border-radius:3px}
 .temaEnLista:hover{background:#2e2e2e}
@@ -99,21 +119,22 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
 .contenedorVideo>div,.contenedorVideo iframe{width:100%;height:100%;display:block;border:0}
 .contenedorVideo{overflow:hidden}
 .felpaDeck{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
-.luzEstado{width:14px;height:14px;border-radius:50%;background:#444}
+.luzEstado{width:14px;height:14px;border-radius:50%;background:#444;flex:none}
 .luzEstado.sonando{background:#0f0;box-shadow:0 0 6px #0f0}
 .luzEstado.pausado,.luzEstado.enPunta{background:#ffcc00;box-shadow:0 0 6px #ffcc00}
 
 /* ===== 05 CONSOLA CENTRAL ===== */
-.consolaCentral{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;flex:0 1 300px;min-width:0}
+.consolaCentral{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1em;flex:0 1 300px;min-width:0}
+.zonaRepartir{display:flex;justify-content:center;width:100%}
 .tiraVolumenes{display:flex;gap:1em;flex-wrap:wrap;justify-content:center;align-items:center}
 .grupoVolumen{min-width:0;display:flex;flex-direction:column;align-items:center;gap:.3em}
-.deslizadorVolumen{writing-mode:vertical-lr;direction:rtl;height:100px;accent-color:#0f0}
-.contenedorFade{width:min(260px,90vw)}
+.deslizadorVolumen{writing-mode:vertical-lr;direction:rtl;height:137px;accent-color:#0f0}
+.contenedorFade{width:min(260px,90vw);text-align:center}
 .deslizadorFade{width:100%;appearance:none;height:8px;background:linear-gradient(to right,#0f0,#444 50%,#4af);border-radius:4px}
 .deslizadorFade::-webkit-slider-thumb{appearance:none;width:16px;height:28px;background:#eee;border:2px solid #0f0;border-radius:4px;cursor:pointer}
 .escalaFade{display:flex;justify-content:space-between;font-size:.7em;color:#666;margin-top:.3em}
 .tiraVolumenes .botonInterruptor{width:6.5em}
-.etiquetaFade{font-size:.8em;color:#0f0;margin:0}
+.etiquetaFade{font-size:.8em;color:#0f0;margin:.3em 0 0}
 #selectorTiempoFade{font-size:.8em;background:#222;color:#aaa;border:1px solid #444;border-radius:4px;padding:.2em .4em}
 #controlesDelBot{display:flex;flex-direction:column;align-items:center;gap:1em;transition:opacity .3s}
 #controlesDelBot.enEspera{opacity:.45}
@@ -127,7 +148,6 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
   gap:.5em;                 /* era .3em */
   border-radius:4px;
 }   
-
 @keyframes temblorRechazo{
   0%,100%{transform:translateX(0)}
   20%{transform:translateX(-6px)}
@@ -139,58 +159,62 @@ main{border:3px solid;border-color:#999 #333 #333 #999;box-shadow:inset 0 1px 0 
   animation:temblorRechazo .35s;
   background:#3a1a1a;       /* un flash rojo que se apaga */
 }   
-
 .temaEnLista.sonando .tituloTemaEnLista::after{font-size:1em}
 .temaEnLista.enPunta:not(.siguiente) .tituloTemaEnLista::after{font-size:1em}
 .temaEnLista.siguiente .tituloTemaEnLista::after{font-size:1em}   
-
 .encabezadoLista{
   font-size:.85em;          /* era .75em */
   padding:.5em .8em;
   letter-spacing:.15em;
 }   
-
 .luzEstado{width:16px;height:16px}  /* era 14px */   
 /* **************************************** */
 
 /* ######################################## */
-/* ===== 06 ZONAS POR RELACION DE ASPECTO · by Llamita Encendida =====*/
+/* ===== 06 ZONAS POR RELACION DE ASPECTO · GeckoMixer Unique by Nova DulceKAli ===== */
 /* ######################################## */
-/*
-La consola no se achica hasta desaparecer: cada pieza tiene piso,
-   y la forma de la ventana elige la zona. Se pega al final, pisa lo anterior. */
-
-/* Pisos: nada baja de aca, aunque la ventana apriete */
-.deck{min-width:320px}
-.consolaCentral{min-width:280px}
-.contenedorVideo{min-width:320px;min-height:180px}
+/* BASE */
+.deck{min-width:0;box-sizing:border-box}
+.consolaCentral{min-width:280px;box-sizing:border-box}
+.contenedorVideo{min-width:0;min-height:0}
 .playGeckoList{min-height:120px}
-.botonTransporte{min-width:3.7em;min-height:3.7em;flex:none}
+.botonTransporte{width:3.7em;min-width:3.7em;height:3.7em;min-height:3.7em;flex:0 0 3.7em}
 .botonModo,.botonInterruptor{min-width:8em;flex:none}
+.tiraTransporte{width:100%;max-width:100%;box-sizing:border-box}
+.grupoTransporte{flex-wrap:nowrap;justify-content:center;max-width:100%}
 .panelBusqueda{flex-wrap:wrap}
 .panelBusqueda input{min-width:220px}
 .modalConfig{width:min(380px,92vw)}
 #modalRepartir{width:min(360px,92vw)}
-
-/* ZONA ANCHA: ventana acostada, la mesa completa lado a lado */
-@media(min-aspect-ratio:4/3){
-  main{flex-wrap:nowrap}
+/* ZONA ANCHA: DOS DECKS + CONSOLA CENTRAL */
+@media(orientation:landscape) and (min-width:1560px){
+  main{flex-wrap:nowrap;align-items:stretch}
   .deck{flex:1 1 320px}
   .consolaCentral{order:0;flex:0 1 300px}
 }
-
-/* ZONA CUADRADA: decks arriba, consola central abajo a todo ancho */
-@media(max-aspect-ratio:4/3) and (min-aspect-ratio:3/4){
-  main{flex-wrap:wrap}
-  .deck{flex:1 1 320px}
-  .consolaCentral{order:3;flex-basis:100%}
+/* ZONA INTERMEDIA: DOS DECKS + CENTRAL DEBAJO */
+@media(orientation:landscape) and (min-width:1200px) and (max-width:1559px){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{flex:none;flex-wrap:wrap;align-items:flex-start}
+  .deck{flex:1 1 0;min-width:0}
+  .consolaCentral{order:3;flex:0 0 100%;min-width:0}
+  .playGeckoList{flex:none;height:160px}
 }
-
-/* ZONA VERTICAL 9:16: todo apilado, cada deck a ancho completo */
-@media(max-aspect-ratio:3/4){
-  main{flex-wrap:wrap;padding:.5em;gap:.5em}
-  .deck{flex-basis:100%}
-  .consolaCentral{order:3;flex-basis:100%}
+/* ZONA ANGOSTA: DECKS APILADOS */
+@media(orientation:landscape) and (max-width:1199px){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{flex:none;display:flex;flex-direction:column;align-items:stretch}
+  .deck{width:100%;flex:none;min-width:0}
+  .consolaCentral{order:3;width:100%;flex:none;min-width:0}
+  .playGeckoList{flex:none;height:160px}
+}
+/* ZONA VERTICAL */
+@media(orientation:portrait){
+  body{height:auto;min-height:100dvh;overflow:auto}
+  main{flex:none;display:flex;flex-direction:column;align-items:stretch;padding:.5em;gap:.5em}
+  .deck{width:100%;flex:none;min-width:0}
+  .consolaCentral{order:3;width:100%;flex:none;min-width:0}
+  .playGeckoList{flex:none;height:160px}
   header{padding-top:1em}
 }
 /* ######################################## */
@@ -200,74 +224,80 @@ La consola no se achica hasta desaparecer: cada pieza tiene piso,
 /* ======================================== */
 /*   A1. ↑ ↓ → ✕ | [REPARTIR] | ✕ ← ↓ ↑ B1.
    Los botones miran al centro, los titulos se leen como libro abierto. */
-
 /* Tira de volumenes: una sola linea siempre, A · LNK · B */
 .tiraVolumenes{flex-wrap:nowrap;gap:.5em}
 .tiraVolumenes .botonInterruptor{width:5.4em;min-width:0}
-
 /* Lista A: titulo a la derecha, botones a su derecha, hacia el centro */
 #playGeckoListA .tituloTemaEnLista{text-align:right}
-
 /* Lista B: fila dada vuelta, botones a la izquierda, hacia el centro */
 #playGeckoListB .temaEnLista{flex-direction:row-reverse}
 #playGeckoListB .tituloTemaEnLista{text-align:left}
 #playGeckoListB .encabezadoLista{flex-direction:row-reverse}
-
 /* Titulos: no se cortan, se escriben en multiples lineas */
 .tituloTemaEnLista{white-space:normal;overflow-wrap:break-word}
-
 /* La marca de estado tambien se espeja: en B vive del lado del centro */
 #playGeckoListB .temaEnLista.sonando{border-left:0;border-right:3px solid #0f0}
 #playGeckoListB .temaEnLista.enPunta{border-left:0;border-right:3px solid #ffcc00}
 #playGeckoListB .temaEnLista.siguiente{border-left:0;border-right:3px solid #4af}
 #playGeckoListB .temaEnLista.enPunta.siguiente{border-left:0;border-right:3px solid #4af}
 /* ======================================== */
-
 </style>
+
 </head>
 <body>
-<header><h1 id="tituloGeckoMixer">🦎🎛 GeckoMixer Evo</h1></header>
+<!-- MARCA Y MODELO MIXER -->
+<!--header><h1 id="tituloGeckoMixer">🦎🎛 GeckoMixer</h1></header-->
+<header>
+  <h1 id="tituloGeckoMixer">🦎🎛 GeckoMixer</h1>
+  <span id="versionGeckoMixer"></span>
+</header>   
 
-<!-- 🦎🔍 GECKO FINDER -->
-<div class="panelBusqueda">
-  <input id="campoBusqueda" type="text" placeholder="Buscar en YouTube...">
-  <button class="botonGecko botonAccion" onclick="buscarVideos()">[🔍 Buscar]</button>
-  <button class="botonGecko botonAccion" onclick="limpiarResultados()">[✕ CLR]</button>
-  <button class="botonGecko botonAccion" onclick="mostrarConfiguracionApi()">[⚙️ CFG]</button>
-  <div id="modalConfiguracionApi" class="modalConfig">
-    <button class="botonGecko botonCerrarModal" onclick="cerrarConfiguracionApi()">X</button>
-    <p>🔐 Configurar API Key de YouTube</p>
-    <p>¿Primera vez? Primero <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">habilitá YouTube Data API v3</a> (si te pide crear un proyecto, crealo con cualquier nombre y volvé a este link), y después creá tu llave: "Crear credenciales" → "Clave de API".</p>
-    <p>🔑 ¿Ya tenés una? <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Ver mi API key</a>: ahí están tus llaves, clic en el nombre y se muestra para copiarla.</p>
-    <input id="campoClaveApi" type="text" placeholder="Tu API Key...">
-    <button class="botonGecko botonAccion" onclick="guardarClaveApi()">Guardar</button>
+<!-- 🦎🔍 GECKO FINDER: la zona busqueda contiene su tira y sus resultados -->
+<section class="zonaBusqueda">
+  <div class="panelBusqueda">
+    <input id="campoBusqueda" type="text" placeholder="Buscar en YouTube...">
+    <button class="botonGecko botonAccion" onclick="buscarVideos()">[🔍 Buscar]</button>
+    <button class="botonGecko botonAccion" onclick="limpiarResultados()">[✕ CLR]</button>
+    <button class="botonGecko botonAccion" onclick="mostrarConfiguracionApi()">[⚙ CFG]</button>
+    <div id="modalConfiguracionApi" class="modalConfig">
+      <button class="botonGecko botonCerrarModal" onclick="cerrarConfiguracionApi()">X</button>
+      <p>🔐 Configurar API Key de YouTube</p>
+      <p>¿Primera vez? Primero <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank">habilitá YouTube Data API v3</a> (si te pide crear un proyecto, crealo con cualquier nombre y volvé a este link), y después creá tu llave: "Crear credenciales" → "Clave de API".</p>
+      <p>🔑 ¿Ya tenés una? <a href="https://console.cloud.google.com/apis/credentials" target="_blank">Ver mi API key</a>: ahí están tus llaves, clic en el nombre y se muestra para copiarla.</p>
+      <input id="campoClaveApi" type="text" placeholder="Tu API Key...">
+      <button class="botonGecko botonAccion" onclick="guardarClaveApi()">Guardar</button>
+    </div>
   </div>
-</div>
-<div id="panelResultados"></div>
+  <div id="panelResultados"></div>
+</section>
 <div id="menuContextual">
   <div onclick="agregarDesdeMenuContextual('A')">➕ PlayGeckoList A</div>
   <div onclick="agregarDesdeMenuContextual('B')">➕ PlayGeckoList B</div>
 </div>
 
-<!-- 🦎🎛️ GECKOMIXER -->
+<!-- 🦎🎛 GECKOMIXER -->
 <main>
   <!-- 🦎 DECK A -->
   <section class="deck" id="deckA">
     <div class="playGeckoList" id="playGeckoListA"></div>    
     <div class="contenedorVideo"><div id="reproductorA"></div><img id="felpaDeckA" class="felpaDeck" src="felpadecka.jpg" alt=""></div>
-    <div class="grupoTransporte">
-      <button class="botonGecko botonTransporte" id="botonReproducirA" onclick="reproducir('A')" title="Play">▶</button>
-      <button class="botonGecko botonTransporte" id="botonPausarA" onclick="pausar('A')" title="Pause">⏸</button>
-      <button class="botonGecko botonTransporte" id="botonDetenerA" onclick="detener('A')" title="Stop">⏹</button>
-      <button class="botonGecko botonTransporte" id="botonSilenciarA" onclick="alternarSilencio('A')" title="Mute">🔊</button>
-      <button class="botonGecko botonTransporte" id="botonExpulsarA" onclick="expulsarTema('A')" title="Expulsar" disabled>⏏</button>      
+    <div class="tiraTransporte">
+      <div class="grupoTransporte">
+        <button class="botonGecko botonTransporte" id="botonReproducirA" onclick="reproducir('A')" title="Play">▶</button>
+        <button class="botonGecko botonTransporte" id="botonPausarA" onclick="pausar('A')" title="Pause">⏸</button>
+        <button class="botonGecko botonTransporte" id="botonDetenerA" onclick="detener('A')" title="Stop">⏹</button>
+        <button class="botonGecko botonTransporte" id="botonSilenciarA" onclick="alternarSilencio('A')" title="Mute">🔊</button>
+        <button class="botonGecko botonTransporte" id="botonExpulsarA" onclick="expulsarTema('A')" title="Expulsar" disabled>⏏</button>
+      </div>
       <div class="luzEstado" id="luzEstadoA"></div>
     </div>
   </section>
 
   <!-- 🎛 CENTRAL CONTROLS -->
   <section class="consolaCentral">
-    <button class="botonGecko botonRepartir" id="botonRepartir" onclick="mostrarRepartir()" title="Reparte los temas pares de A hacia B. Se barajó el mazo y se repartió.">🂱 Repartir |A:B|</button>
+    <div class="zonaRepartir">
+      <button class="botonGecko botonRepartir" id="botonRepartir" onclick="mostrarRepartir()" title="Reparte los temas pares de A hacia B. Se barajó el mazo y se repartió.">🂱 Repartir |A:B|</button>
+    </div>
     <div class="tiraVolumenes">
       <div class="grupoVolumen">
         <input class="deslizadorVolumen" id="volumenA" type="range" min="0" max="100" value="100" oninput="fijarVolumenUsuario('A',this.value)">
@@ -282,12 +312,12 @@ La consola no se achica hasta desaparecer: cada pieza tiene piso,
     <div class="contenedorFade">
       <input class="deslizadorFade" id="deslizadorFade" type="range" min="0" max="100" value="50" oninput="aplicarFade()" onchange="guardarEstadoConsola()">
       <div class="escalaFade"><span>A</span><span>.</span><span>.</span><span>.</span><span>.</span><span>B</span></div>
+      <p class="etiquetaFade">GeckoLogFade</p>
     </div>
-    <p class="etiquetaFade">GeckoLogFade</p>
     <!-- Bot DJ: Auto manda, el resto espera -->
     <div class="grupoModo">
       <button class="botonGecko botonModo" id="botonAuto" onclick="fijarModoBot(true)">[🤖 Auto]</button>
-      <button class="botonGecko botonModo activo" id="botonManual" onclick="fijarModoBot(false)">[🛠️ Man.]</button>
+      <button class="botonGecko botonModo activo" id="botonManual" onclick="fijarModoBot(false)">[🛠 Man.]</button>
     </div>
     <!-- Controles del Bot: en espera mientras este en Manual -->
     <div id="controlesDelBot" class="enEspera">      
@@ -309,12 +339,14 @@ La consola no se achica hasta desaparecer: cada pieza tiene piso,
   <section class="deck" id="deckB">
     <div class="playGeckoList" id="playGeckoListB"></div>    
     <div class="contenedorVideo"><div id="reproductorB"></div><img id="felpaDeckB" class="felpaDeck" src="felpadeckb.jpg" alt=""></div>
-    <div class="grupoTransporte">
-      <button class="botonGecko botonTransporte" id="botonReproducirB" onclick="reproducir('B')" title="Play">▶</button>
-      <button class="botonGecko botonTransporte" id="botonPausarB" onclick="pausar('B')" title="Pause">⏸</button>
-      <button class="botonGecko botonTransporte" id="botonDetenerB" onclick="detener('B')" title="Stop">⏹</button>
-      <button class="botonGecko botonTransporte" id="botonSilenciarB" onclick="alternarSilencio('B')" title="Mute">🔊</button>
-      <button class="botonGecko botonTransporte" id="botonExpulsarB" onclick="expulsarTema('B')" title="Expulsar" disabled>⏏</button>      
+    <div class="tiraTransporte">
+      <div class="grupoTransporte">
+        <button class="botonGecko botonTransporte" id="botonReproducirB" onclick="reproducir('B')" title="Play">▶</button>
+        <button class="botonGecko botonTransporte" id="botonPausarB" onclick="pausar('B')" title="Pause">⏸</button>
+        <button class="botonGecko botonTransporte" id="botonDetenerB" onclick="detener('B')" title="Stop">⏹</button>
+        <button class="botonGecko botonTransporte" id="botonSilenciarB" onclick="alternarSilencio('B')" title="Mute">🔊</button>
+        <button class="botonGecko botonTransporte" id="botonExpulsarB" onclick="expulsarTema('B')" title="Expulsar" disabled>⏏</button>
+      </div>
       <div class="luzEstado" id="luzEstadoB"></div>
     </div>
   </section>
@@ -333,9 +365,12 @@ La consola no se achica hasta desaparecer: cada pieza tiene piso,
 // ============================================================
 //Gecko App Version:
 // ============================================================
-const versionGeckoMixer = "8Bc";
-document.title = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
-document.getElementById('tituloGeckoMixer').textContent = "🦎🎛 GeckoMixer Ev" + versionGeckoMixer;
+//const versionGeckoMixer = "U01";
+//document.title = "🦎🎛 GeckoMixer " + versionGeckoMixer;
+//const versionGeckoMixer = "U01";
+//document.getElementById('tituloGeckoMixer').textContent = "🦎🎛 GeckoMixer " + versionGeckoMixer;
+const versionGeckoMixer = "U01";
+document.getElementById('versionGeckoMixer').textContent = "Model " + versionGeckoMixer;   
 
 // ============================================================
 //#region CONFIGURACION API
